@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="it" xmlns:th="https://www.thymeleaf.org">
+<head>
+<!-- Required meta tags -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<!-- Bootstrap CSS -->
+<link rel="stylesheet"
+	href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.rtl.min.css"
+	integrity="sha384-CfCrinSRH2IR6a4e6fy2q6ioOX7O6Mtm1L9vRvFZ1trBncWmMePhzvafv7oIcWiW"
+	crossorigin="anonymous">
+
+<title>Gestione Dipendenti</title>
+</head>
+<body>
+
+	<div class="container mt-4">
+
+		<div class="card shadow-sm">
+			<div
+				class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+				<h3 class="mb-0">Elenco Dipendenti</h3>
+				<div class="d-flex gap-2">
+					<a class="btn btn-light btn-sm" th:if="${isAdmin}"
+						th:href="@{/new}"> Nuovo Dipendente </a> <a th:href="@{/home}"
+						class="btn btn-light btn-sm">Torna alla Home</a>
+				</div>
+
+			</div>
+			<div class="card-body">
+				<div th:if="${msg}" class="alert alert-success" th:text="${msg}"></div>
+
+				<div class="border rounded p-3 mb-4">
+					<h6 class="text-muted mb-3">Filtri di ricerca</h6>
+					<div class="d-flex flex-wrap gap-2 mb-3">
+						<button class="btn btn-outline-secondary btn-sm"
+							data-bs-toggle="collapse" data-bs-target="#cfBox">Ricerca
+							per CF</button>
+
+						<button class="btn btn-outline-secondary btn-sm"
+							data-bs-toggle="collapse" data-bs-target="#nomeBox">Ricerca
+							per Nome e Cognome</button>
+
+						<button class="btn btn-outline-secondary btn-sm"
+							data-bs-toggle="collapse" data-bs-target="#etaBox">Ricerca
+							per Età Minima</button>
+
+						<button class="btn btn-outline-secondary btn-sm"
+							data-bs-toggle="collapse" data-bs-target="#stipendioBox">Stipendio
+							Minimo</button>
+					</div>
+					<div id="cfBox" class="collapse mb-2">
+						<form method="get" th:action="@{/gestione}" class="d-flex gap-2">
+							<input type="text" name="cf" class="form-control form-control-sm"
+								placeholder="Codice fiscale">
+							<button class="btn btn-primary btn-sm">Cerca</button>
+						</form>
+					</div>
+					<div id="nomeBox" class="collapse mb-2">
+						<form method="get" th:action="@{/gestione}" class="d-flex gap-2">
+							<input type="text" name="nome"
+								class="form-control form-control-sm" placeholder="Nome">
+							<input type="text" name="cognome"
+								class="form-control form-control-sm" placeholder="Cognome">
+							<button class="btn btn-primary btn-sm">Cerca</button>
+						</form>
+					</div>
+
+					<div id="etaBox" class="collapse mb-2">
+						<form method="get" th:action="@{/gestione}" class="d-flex gap-2">
+							<input type="number" name="etaMin"
+								class="form-control form-control-sm"
+								placeholder="Età minima (es. 50)" min="0">
+							<button class="btn btn-primary btn-sm">Cerca</button>
+						</form>
+					</div>
+
+					<div id="stipendioBox" class="collapse mb-2">
+						<form method="get" th:action="@{/gestione}" class="d-flex gap-2">
+							<input type="number" step="0.01" name="stipendioMin"
+								class="form-control form-control-sm"
+								placeholder="Stipendio minimo">
+							<button class="btn btn-primary btn-sm">Cerca</button>
+						</form>
+					</div>
+
+					<form method="get" th:action="@{/gestione}"
+						class="d-flex gap-2 mt-3">
+						<select name="perm" class="form-select form-select-sm w-auto">
+							<option value="">Tutti i ruoli</option>
+							<option th:each="p : ${permessi}" th:value="${p}" th:text="${p}"></option>
+						</select>
+						<button class="btn btn-primary btn-sm">Filtra</button>
+					</form>
+
+				</div>
+
+
+				<!-- Separazione contenuto -->
+				<hr class="my-4">
+				<!-- m: margin, y: per classi che fissano sia top - bottom, 4: spazio a 1.5 -->
+
+				<div class="table-responsive">
+					<table class="table table-striped table-hover align-middle">
+						<thead class="table-dark">
+							<tr>
+								<th>Nome</th>
+								<th>Cognome</th>
+								<th>Data Di Nascita</th>
+								<th>Codice Fiscale</th>
+								<th>Ruolo</th>
+								<th>Stipendio</th>
+								<th>Data Di Assunzione</th>
+								<th>Email</th>
+								<th>Username</th>
+								<th class="text-end">Azioni</th>
+							</tr>
+						</thead>
+						<tbody>
+							<!-- Con each ciclo la lista dei dipendenti -->
+							<tr th:each="dipendente : ${dipendenti}">
+								<td th:text="${dipendente.nome}"></td>
+								<td th:text="${dipendente.cognome}"></td>
+								<td th:text="${dipendente.dataDiNascita}"></td>
+								<td th:text="${dipendente.cf}"></td>
+								<td th:text="${dipendente.tipoRuolo}"></td>
+								<td th:text="${dipendente.stipendio}"></td>
+								<td th:text="${dipendente.dataDiAssunzione}"></td>
+								<td th:text="${dipendente.user.email}"></td>
+								<td th:text="${dipendente.user.username}"></td>
+
+								<td class="text-end"><a
+									th:if="${#authorization.expression('hasAuthority(''ADMIN'')') 
+        or dipendente.user.email == loggedEmail}"
+									th:href="@{/modifica/{id}(id=${dipendente.id})}"
+									class="btn btn-warning btn-sm"> Modifica </a> <a
+									th:if="${#authorization.expression('hasAuthority(''ADMIN'')')}"
+									th:href="@{/elimina/{id}(id=${dipendente.id})}"
+									class="btn btn-danger btn-sm"
+									onclick="return confirm('Sei sicuro di voler eliminare?');">Elimina</a>
+								</td>
+							</tr>
+						</tbody>
+					</table>
+
+				</div>
+
+			</div>
+
+		</div>
+
+	</div>
+
+
+	<!-- Optional JavaScript; choose one of the two! -->
+
+	<!-- Option 1: Bootstrap Bundle with Popper -->
+	<script
+		src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
+		integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"
+		crossorigin="anonymous"></script>
+	<script src="/js/ricercaCollapse.js"></script>
+
+
+	<!-- Option 2: Separate Popper and Bootstrap JS -->
+	<!--
+    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js" integrity="sha384-I7E8VVD/ismYTF4hNIPjVp/Zjvgyol6VFvRkX/vR+Vc4jQkC+hVqc2pM8ODewa9r" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.min.js" integrity="sha384-G/EV+4j2dNv+tEPo3++6LCgdCROaejBqfUeNjuKAiuXbjrxilcCdDz6ZAVfHWe1Y" crossorigin="anonymous"></script>
+    -->
+</body>
+</html>
